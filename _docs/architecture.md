@@ -13,48 +13,24 @@ O projeto usará as tecnologias e versões abaixo. A seleção adota as versões
 | pnpm | `12.28.0` | [npm](https://www.npmjs.com/package/pnpm/v/12.28.0) |
 | React e React DOM | `19.3.1` | [React](https://github.com/react/react/releases/tag/v19.3.1) |
 | Vite | `8.4.2` | [npm](https://www.npmjs.com/package/vite/v/8.4.2) |
-| Docker Compose (D068) | `5.8.1` | [Docker](https://github.com/docker/compose/releases/tag/v5.8.1) |
+| Docker Compose | `5.8.1` | [Docker](https://github.com/docker/compose/releases/tag/v5.8.1) |
 
-## 1. Arquitetura e stack do backend
+## Backend e implantação
 
-- **D070 — Arquitetura:** monólito modular, com limites claros e responsabilidades independentes entre módulos.
-- **D071 — Banco de dados:** PostgreSQL.
-- **D075 — Comunicação frontend/backend:** frontend e backend separados por API REST.
-- **D076 — Backend:** TypeScript e NestJS.
-- **D078 — Persistência:** Drizzle ORM para acesso ao PostgreSQL e gerenciamento de migrations.
-- **D079 — Tarefas assíncronas:** filas persistentes no PostgreSQL, com novas tentativas e recuperação de falhas.
-- **D080 — Repositório:** monorepo simples com pnpm Workspaces, compartilhando tipos, contratos e configurações.
-- **D081 — Arquitetura interna:** Clean Architecture com DDD pragmático, separando domínio, aplicação e infraestrutura.
-- **D082 — Testes:** unitários e de integração, priorizando regras de negócio, transações e integridade financeira. E2E não foi selecionado como requisito.
-- **D086 — Contrato de API:** abordagem contract-first com OpenAPI e geração automática do cliente TypeScript.
-- **D087 — Comunicação interna:** serviços públicos para operações síncronas e eventos de domínio para efeitos secundários.
-- **D088 — Eventos confiáveis:** Transactional Outbox, persistindo eventos na mesma transação das operações de negócio.
-- **D089 — Idempotência:** todas as operações de escrita e o processamento de eventos.
-- **D090 — Concorrência:** controle otimista por versionamento, com bloqueios transacionais quando necessários à integridade financeira.
+- Monorepo com pnpm Workspaces para frontend, backend e contratos compartilhados. A aplicação NestJS é um monólito modular com API REST, com separação entre regras de negócio, aplicação e persistência.
+- PostgreSQL com Drizzle ORM e migrations versionadas. Docker Compose executa o frontend, a API e o banco com volume persistente.
+- A instância recebe os segredos por configuração externa e gera backups periódicos do PostgreSQL em armazenamento local. O procedimento de restauração deve ser testado em uma instância isolada.
 
-## 2. Modelo financeiro e integridade dos dados
+## Integridade financeira
 
-- **D072 — Contabilidade:** partidas dobradas internamente, com interface que abstrai conceitos contábeis.
-- **D073 — Saldos:** lançamentos contábeis como fonte da verdade; saldos derivados persistidos e reconstruíveis.
-- **D074 — Imutabilidade:** lançamentos efetivados não são editados ou excluídos diretamente; edições e exclusões na interface geram lançamentos compensatórios.
-- **D083 — Valores monetários:** armazenamento em centavos inteiros; precisão decimal nos cálculos proporcionais e percentuais.
-- **D084 — Arredondamento:** método do maior resto, com critério determinístico de desempate.
-- **D085 — Datas:** fuso horário configurável por instância, instantes em UTC e datas financeiras independentes de fuso horário.
+- Valores em BRL são armazenados em centavos inteiros. Instantes de auditoria são registrados em UTC e datas de pagamento e vencimento são datas de calendário.
+- Operações efetivadas são registradas em partidas dobradas. Os lançamentos contábeis são a fonte da verdade para os saldos, que podem ser recalculados a partir deles.
+- Transferências gravam a saída e a entrada na mesma transação. Correções preservam os lançamentos originais e registram compensações com autor, instante e valores anteriores e posteriores.
+- Compras ficam vinculadas à fatura escolhida. O pagamento integral grava o débito da conta, o reconhecimento das despesas por categoria e a mudança de estado da fatura na mesma transação. Repetições ou pagamentos concorrentes devem resultar em uma única liquidação.
+- O desfazimento de um pagamento grava a compensação financeira e reabre a fatura na mesma transação. Os relatórios e o orçamento refletem o efeito da correção no pagamento original.
+- Testes unitários e de integração cobrem lançamentos balanceados, transferências atômicas, correções e liquidação de faturas.
 
-### Invariantes decorrentes das decisões
+## Frontend
 
-- Débitos e créditos de cada operação contábil devem permanecer equilibrados.
-- A soma das parcelas e das divisões proporcionais deve preservar o valor total em centavos.
-- Saldos derivados devem poder ser reconstruídos a partir dos lançamentos.
-- Agendamentos e projeções não devem alterar o saldo efetivo antes da liquidação.
-- Transferências internas não constituem receitas ou despesas.
-- Correções e restaurações de operações efetivadas devem respeitar a imutabilidade contábil.
-
-## 3. Stack do frontend
-
-- **D077 — Base:** React, Vite e TypeScript.
-- **D095 — Estado:** TanStack Query para estado do servidor e Zustand para estado global do cliente.
-- **D096 — Componentes:** shadcn/ui e Tailwind CSS.
-- **D097 — Formulários:** React Hook Form com esquemas de validação derivados do OpenAPI e validações específicas de interface.
-- **D098 — Navegação:** TanStack Router, rotas tipadas e protegidas, filtros representados na URL.
-- **D113 — Tempo real:** Server-Sent Events (SSE) para comunicar alterações entre membros e invalidar consultas do TanStack Query.
+- React, TypeScript e Vite na aplicação web. TanStack Router organiza as rotas protegidas e TanStack Query gerencia as consultas à API.
+- shadcn/ui e Tailwind CSS compõem a interface responsiva, com rótulos, contraste legível e suporte à navegação por teclado.
