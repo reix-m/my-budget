@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_DB: my_budget
+      POSTGRES_USER: my_budget
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes: [postgres_data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "my_budget", "-d", "my_budget"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      PGHOST: db
+      PGDATABASE: my_budget
+      PGUSER: my_budget
+      PGPASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:3000:3000"]
+
+  web:
+    build:
+      context: .
+      target: web
+    ports: ["127.0.0.1:5173:5173"]
+
+volumes:
+  postgres_data:
+
+secrets:
+  db_password:
+    file: ${DB_PASSWORD_FILE:?Defina DB_PASSWORD_FILE com o caminho do arquivo de senha}
