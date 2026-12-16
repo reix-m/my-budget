@@ -9,9 +9,11 @@ Execute na raiz do repositório. Use o Node.js definido em `.node-version` e o p
 - `pnpm install --frozen-lockfile` — instala as dependências conforme o lockfile.
 - `pnpm build` — compila a API e gera o build do frontend.
 - `pnpm test` — roda os testes do workspace.
+- `pnpm lint` — verifica o código JavaScript e TypeScript com ESLint e Prettier.
+- `pnpm run prepare` — ativa os hooks locais do Husky quando o pnpm reutiliza uma instalação já atualizada.
 - `pnpm --filter @my-budget/api build` — compila a API. Recompile após alterá-la.
 - `pnpm --filter @my-budget/api start` — inicia a API compilada na porta 3000.
-- `pnpm --filter @my-budget/api test` — compila a API e roda os testes em `apps/api/test` com `node:test`.
+- `pnpm --filter @my-budget/api test` — roda os testes TypeScript em `apps/api/test` com Jest e gera o relatório de cobertura.
 - `pnpm --filter @my-budget/web dev` — inicia o Vite. Abra o endereço mostrado no terminal.
 
 ## Projeto
