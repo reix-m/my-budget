@@ -1,36 +1,36 @@
-# MVP de controle financeiro familiar
+# Household Budgeting MVP
 
-Uma família consegue registrar receitas e despesas, acompanhar compras no cartão e fechar o mês com saldos que batem com os extratos. A aplicação é web responsiva, funciona online em uma instalação própria por família e usa português brasileiro e reais (BRL).
+A household can record income and expenses, track credit card purchases, and close the month with balances that match its account statements. The responsive web app runs online in a self-hosted instance for each household and uses Brazilian Portuguese and Brazilian reais (BRL).
 
-## Acesso e contas
+## Access and accounts
 
-- Cada membro tem login local por usuário e senha. Os membros da instância consultam e gerenciam os mesmos dados financeiros.
-- O cadastro de membros pode ser aberto ou fechado na configuração do servidor. O acesso aos dados exige uma sessão válida.
-- A família cadastra contas bancárias, carteiras ou contas em espécie com titular, saldo inicial e data de início do controle.
+- Each member signs in with a local username and password. Members of the same instance view and manage the same financial data.
+- The server configuration controls whether member registration is open or closed. Access to financial data requires a valid session.
+- The household can add bank accounts, wallets, or cash accounts with an owner, an opening balance, and a date to start tracking the account.
 
-## Movimentações
+## Transactions
 
-- Receitas recebidas e despesas pagas são cadastradas manualmente com conta, valor, data efetiva e uma categoria. A família pode criar e renomear categorias simples.
-- Uma transferência movimenta o valor entre duas contas na mesma operação e aparece nos extratos de ambas. Os totais de receitas e despesas excluem transferências.
-- O histórico mostra o autor, a data e os valores anteriores e posteriores de cada correção. Uma correção financeira gera lançamentos compensatórios que preservam o registro original.
+- Members manually record income received and expenses paid with an account, amount, effective date, and category. The household can create and rename simple categories.
+- A transfer moves an amount between two accounts in one operation and appears on both account statements. Income and expense totals exclude transfers.
+- The history shows who made each correction, when it was made, and the values before and after it. Financial corrections create compensating entries that preserve the original record.
 
-## Cartões e faturas
+## Credit cards and statements
 
-- A família cadastra cartões com nome e titular. Cada cartão pode ter uma fatura por mês de referência, com vencimento informado ao criá-la.
-- Ao registrar uma compra à vista no cartão, o membro informa descrição, data, valor e categoria e escolhe uma fatura em aberto. Pode corrigir os itens enquanto a fatura estiver em aberto.
-- A fatura mostra as compras, o total e se está em aberto ou paga. Enquanto está em aberto, o total aparece como compromisso e fica fora do saldo e dos gastos realizados.
-- O membro registra o pagamento integral da fatura informando a conta de saída e a data efetiva. O pagamento debita a conta uma vez e reconhece os valores nas categorias das compras, no mês do pagamento.
-- A fatura paga fica bloqueada para edição. Se o pagamento foi registrado por engano, o membro pode desfazer o registro, gerando lançamentos compensatórios auditáveis, reabrindo a fatura e corrigindo os gastos do mês do pagamento original.
-- Uma fatura de dezembro com R$ 60 de mercado e R$ 40 de transporte, paga em janeiro, gera um único débito de R$ 100 na conta e registra as despesas nas respectivas categorias de janeiro.
+- The household adds cards with a name and cardholder. Each card can have one statement per statement month. The due date is set when the statement is created.
+- To record a credit card purchase in a single payment, a member enters a description, date, amount, and category, then selects an open statement. Members can correct items while the statement is open.
+- The statement shows its purchases, total, and status (open or paid). While the statement is open, its total appears as a commitment and is excluded from account balances and actual spending.
+- A member records full payment of a statement by selecting the account used to pay and entering the effective payment date. The payment debits the account once and recognizes the purchase amounts in their respective categories in the month of payment.
+- A paid statement is locked for editing. If a payment was recorded by mistake, a member can reverse it. The reversal creates auditable compensating entries, reopens the statement, and corrects spending in the month of the original payment.
+- A December statement with R$ 60 in groceries and R$ 40 in transportation, paid in January, produces one R$ 100 debit to the account and records the expenses in their respective categories in January.
 
-## Fechamento mensal
+## Monthly close
 
-- A visão mensal mostra saldos por conta, receitas, despesas e gastos por categoria. A listagem de movimentações pode ser filtrada por mês e conta.
-- A família pode definir um limite global de gastos por mês e consultar quanto foi gasto e quanto resta. O valor disponível é calculado por mês, com base nas despesas efetivadas desse período.
-- Para validar o MVP, dois membros devem conseguir fechar um mês com saldos que batem com os extratos e conferir o consumo do orçamento, incluindo os gastos das faturas pagas no mês.
+- The monthly view shows balances by account, income, expenses, and spending by category. The transaction list can be filtered by month and account.
+- The household can set an overall spending limit for each month and see how much it has spent and how much remains. The remaining budget is calculated for each month using the actual expenses for that period.
+- To validate the MVP, two members must be able to close a month with balances that match their account statements and check how much of the budget they used, including expenses from credit card statements paid that month.
 
-## Instalação e recuperação
+## Installation and recovery
 
-A instalação usa Docker Compose e PostgreSQL. A instância gera backups locais periódicos, e a restauração em uma instalação isolada deve ser verificada com contas, faturas e lançamentos de exemplo.
+The installation uses Docker Compose and PostgreSQL. The instance creates periodic local backups. Verify that a backup can be restored in an isolated installation using sample accounts, statements, and ledger entries.
 
-Consulte [a arquitetura](architecture.md) para as tecnologias adotadas e [o backlog](tasks.md) para as entregas do MVP.
+See the [architecture](architecture.md) for the chosen technologies and the [backlog](tasks.md) for the MVP deliverables.

@@ -1,36 +1,36 @@
-# Stack e arquitetura
+# Technology Stack and Architecture
 
-## Tecnologias adotadas e versões
+## Technologies and versions
 
-O projeto usará as tecnologias e versões abaixo. A seleção adota as versões estáveis mais recentes verificadas em 9 de dezembro de 2026, incluindo a versão LTS mais recente do Node.js.
+The project will use the technologies and versions below. The selection reflects the latest stable versions verified on December 9, 2026, including the latest Node.js LTS release.
 
-| Tecnologia | Versão | Fonte oficial |
+| Technology | Version | Official source |
 | --- | --- | --- |
 | Node.js | `26.15.0` LTS | [Node.js](https://nodejs.org/en/blog/release/v26.15.0/) |
 | TypeScript | `7.0.2` | [npm](https://www.npmjs.com/package/typescript/v/7.0.2) |
 | NestJS (`@nestjs/core`) | `12.6.3` | [npm](https://www.npmjs.com/package/@nestjs/core/v/12.6.3) |
 | PostgreSQL | `19.0` | [PostgreSQL](https://www.postgresql.org/support/versioning/) |
 | pnpm | `12.28.0` | [npm](https://www.npmjs.com/package/pnpm/v/12.28.0) |
-| React e React DOM | `19.3.1` | [React](https://github.com/react/react/releases/tag/v19.3.1) |
+| React and React DOM | `19.3.1` | [React](https://github.com/react/react/releases/tag/v19.3.1) |
 | Vite | `8.4.2` | [npm](https://www.npmjs.com/package/vite/v/8.4.2) |
 | Docker Compose | `5.8.1` | [Docker](https://github.com/docker/compose/releases/tag/v5.8.1) |
 
-## Backend e implantação
+## Backend and deployment
 
-- Monorepo com pnpm Workspaces para frontend, backend e contratos compartilhados. A aplicação NestJS é um monólito modular com API REST, com separação entre regras de negócio, aplicação e persistência.
-- PostgreSQL com Drizzle ORM e migrations versionadas. Docker Compose executa o frontend, a API e o banco com volume persistente.
-- A instância recebe os segredos por configuração externa e gera backups periódicos do PostgreSQL em armazenamento local. O procedimento de restauração deve ser testado em uma instância isolada.
+- The monorepo uses pnpm Workspaces for the frontend, backend, and shared contracts. The NestJS application is a modular monolith with a REST API and separate layers for business rules, application logic, and persistence.
+- PostgreSQL uses Drizzle ORM and versioned migrations. Docker Compose runs the frontend, API, and database, with a persistent volume for the database.
+- The instance receives secrets through external configuration and regularly backs up PostgreSQL to local storage. Test the restore procedure in an isolated instance.
 
-## Integridade financeira
+## Financial integrity
 
-- Valores em BRL são armazenados em centavos inteiros. Instantes de auditoria são registrados em UTC e datas de pagamento e vencimento são datas de calendário.
-- Operações efetivadas são registradas em partidas dobradas. Os lançamentos contábeis são a fonte da verdade para os saldos, que podem ser recalculados a partir deles.
-- Transferências gravam a saída e a entrada na mesma transação. Correções preservam os lançamentos originais e registram compensações com autor, instante e valores anteriores e posteriores.
-- Compras ficam vinculadas à fatura escolhida. O pagamento integral grava o débito da conta, o reconhecimento das despesas por categoria e a mudança de estado da fatura na mesma transação. Repetições ou pagamentos concorrentes devem resultar em uma única liquidação.
-- O desfazimento de um pagamento grava a compensação financeira e reabre a fatura na mesma transação. Os relatórios e o orçamento refletem o efeito da correção no pagamento original.
-- Testes unitários e de integração cobrem lançamentos balanceados, transferências atômicas, correções e liquidação de faturas.
+- Store BRL amounts as integer cents, record audit timestamps in UTC, and use calendar dates for payments and due dates.
+- Record completed transactions using double-entry bookkeeping. Ledger entries are the source of truth for balances, which can be recalculated from those entries.
+- Record both sides of a transfer in the same transaction. Corrections preserve the original entries and record compensating entries with the author, timestamp, and values before and after the correction.
+- Link each purchase to the selected credit card statement. Full payment debits the account, recognizes expenses by category, and updates the statement status in the same transaction. Repeated or concurrent payment attempts must result in a single settlement.
+- A payment reversal records compensating entries and reopens the statement in the same transaction. Reports and the budget reflect the correction to the original payment.
+- Unit and integration tests cover balanced ledger entries, atomic transfers, corrections, and credit card statement settlement.
 
 ## Frontend
 
-- React, TypeScript e Vite na aplicação web. TanStack Router organiza as rotas protegidas e TanStack Query gerencia as consultas à API.
-- shadcn/ui e Tailwind CSS compõem a interface responsiva, com rótulos, contraste legível e suporte à navegação por teclado.
+- The web app uses React, TypeScript, and Vite. TanStack Router handles protected routes, and TanStack Query manages API queries.
+- The responsive interface uses shadcn/ui and Tailwind CSS, with labels, readable contrast, and support for keyboard navigation.
