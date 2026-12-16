@@ -1,0 +1,2 @@
+- Tasks are Github issues, one at a time
+- Only commit when I request
